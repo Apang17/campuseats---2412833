@@ -1,9 +1,27 @@
+import { useEffect, useMemo, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
+
+const EMPTY_FAVS = []
+
+function readFavs(uid) {
+  if (!uid) return EMPTY_FAVS
+  try {
+    const saved = localStorage.getItem(`ce-favs-${uid}`)
+    return saved !== null ? JSON.parse(saved) : EMPTY_FAVS
+  } catch {
+    return EMPTY_FAVS
+  }
+}
 
 export default function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage('campuseats-cart', []) // lines of { item, qty }
+  const { user } = useAuth()
+  const uid = user?.uid ?? null
+
+  const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
+  const [favsByUid, setFavsByUid] = useState({})
 
   // derived values, never stored
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
@@ -47,15 +65,41 @@ export default function CartProvider({ children }) {
     setCart([])
   }
 
-  const [favourites, setFavourites] = useLocalStorage('campuseats-favourites', [])
+  const savedFavs = useMemo(() => readFavs(uid), [uid])
+  const favourites = uid ? (favsByUid[uid] ?? savedFavs) : EMPTY_FAVS
 
-function toggleFavourite(itemId) {
-  setFavourites((prev) =>
-    prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
-  )
-}
+  useEffect(() => {
+    if (!uid || !favsByUid[uid]) return
+    try {
+      localStorage.setItem(`ce-favs-${uid}`, JSON.stringify(favsByUid[uid]))
+    } catch {
+      // storage full or blocked: ignore
+    }
+  }, [uid, favsByUid])
 
-  const value = { cart, orders, count, total, addToCart, changeQty, removeFromCart, placeOrder, favourites, toggleFavourite }
+  function toggleFavourite(itemId) {
+    if (!uid) return
+    setFavsByUid((prev) => {
+      const current = prev[uid] ?? readFavs(uid)
+      const next = current.includes(itemId)
+        ? current.filter((id) => id !== itemId)
+        : [...current, itemId]
+      return { ...prev, [uid]: next }
+    })
+  }
+
+  const value = {
+    cart,
+    orders,
+    count,
+    total,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    placeOrder,
+    favourites,
+    toggleFavourite,
+  }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
