@@ -27,3 +27,10 @@
 ## Week 4
 ### 4. One Thing AI Got Wrong
 - Initially, the Favourite feature caused an error because the favourites array was not passed correctly to MenuList. I checked the browser console and corrected the props in App.jsx.
+
+
+## Week 6
+- Tool(s): Antigravity (Gemini)
+- What I asked for: Step-by-step help with Lab 6 (Cloud Firestore CRUD and real-time listeners): adding the dev-only `/seed` route in `App.jsx`, creating `useVendor.js` (`TODO 2`), updating `VendorPage.jsx`, implementing `src/services/orders.js` (`TODO 3` and `TODO 5`), updating `CartProvider.jsx` and `CartPage.jsx` (`TODO 4`), adding `OrderStatus.jsx`, `OrderActions.jsx`, and `OrdersPage.jsx`, implementing my personal feature (Digit 3: Favourite items in `favourites/{uid}`), and preparing `REFLECTION.md`.
+- What I kept, changed or rejected, and why: I kept all Firestore calls inside `src/services/` (`vendors.js`, `orders.js`, `favourites.js`) as required, and asked to go file-by-file in B5 so I could understand how `updateDoc`, `deleteDoc`, and `onSnapshot` work together before moving on.
+- One thing the AI got wrong and how I fixed it: When adding the `.status-steps` and `.order-actions` CSS in `src/index.css`, it matched an existing `.status-steps` rule and duplicated the block at the bottom of the file; we checked `index.css` and removed the duplicate so the styles only live under `/* Week 6 additions */`.
