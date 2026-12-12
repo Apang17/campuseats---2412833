@@ -23,3 +23,59 @@ My personal feature stores each signed-in user's favourites in the Firestore doc
 ```js
 return onSnapshot(doc(db, 'favourites', uid), (snap) => onData(snap.exists() ? (snap.data().items ?? []) : []), onError)
 ```
+
+## Week 7
+
+QUESTION 1
+LINE 1 - match /menu/{itemId} 
+
+because of this block is written inside the match/vendor/{vendorId}, so the rule applied to every food item inside any shop's menu in the database. For example, vendors/2412833-mcdonalds/menu/2412833-m1 which means the rule is applied to my Big Mac in McDonalds. 
+- {itemId} : means "any menu item ID." So, whenever someone tries to view or change a dish. Firestore will jumps straight to these rules to decide either yes or no to the changes. 
+
+LINE 2 - allow read: if true;
+- read : in the code mean, viewing or loading the menu items.  
+- if true : means always allow
+Meaning, everyone including students, vendors, admins, and even guests who haven't logged in yet are allowed to open CampusEats and be able to browse McDonald's menu and see prices. 
+
+LINE 3 - allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+- write : make changes to the data such as adding new dish, editing a dish like change its price or availability or deleting a dish.
+- the condition is using OR which means either one of them is true then Firebase will allow change 
+1. isAdmin() : Firestore will look t the user's id and check if their role is "admin". If it's true, they are allow to change the data.
+2. (signedIn() && vendorOwner(vendorId) == request.auth.uid) : using AND so both must meet the condition. first the user must logged in. Second, Firestore checks the ownerUid and compares it with the logged-in user's UID by using (request.auth.uid  ). If both UID match, it confirms that the user is the owner of the shop
+
+
+QUESTION 2
+1. Users 
+- who can read: only the user themselves and admin. 
+- who can write : 
+           - Create : only that user when they first sign up. 
+           - Update : an Admin can update anything, for example promoting a normal user to vendor. 
+           - Delete : Admin only
+
+2. Vendor
+-  Who can read : 
+            - everyone can see shops that are already approved by admin. 
+            -Admin can see all shops including the one that unapproved yet
+            -The shop's owner can see their own shop even while it's still pending approval
+- Who can write : 
+           - Create : Admin or any signed-in user that want to open a shop
+           - Update : Admin or stall's owner  
+           - Delete : Admin only
+
+3. Menu
+-  Who can read : 
+            - everyone even without logging in, so anyone can browse menus and prices.
+- Who can write : 
+           - (create, update, delete): Only an admin, OR the signed-in vendor who owns that specific shop.
+           - Students and owners of other shops are blocked.
+
+4. Orders
+-  Who can read : 
+            - Only 3 signed-in people — the student who placed the order, the vendor who owns that stall, or an admin. Nobody else can view your order.
+- Who can write : 
+           - Create : Any signed-in student placing an order under their own studentUid
+           - Update : Shop owner can change only the status field. The student who placed it can change only pickupTime, and only while status is still 'Received'
+           - Delete (cancel) : Only the student who placed it, and only while status is still 'Received'. Once the vendor moves it to 'Preparing', the student can no longer delete it.
+
+QUESTION 3
+Hiding vendor buttons in React using Header and RoleRoute is not enough because React runs on the client side, which is the user's browser. Hiding these buttons only keeps the user interface tidy and does not provide actual security. A student can open the browser's Developer Tools (F12) and use updateDoc() to directly change a menu price in Firestore without going through the React interface. What actually prevents this is the Firestore Security Rules (firestore.rules), which run on Google's servers. These rules check whether the logged-in user is an admin or whether their UID (request.auth.uid) matches the shop owner's UID. Since the student is neither an admin nor the shop owner, Firestore rejects the request with a permission-denied error, and the menu price remains unchanged.
