@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
@@ -40,4 +41,4 @@ function MenuItemCard({ item }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)
