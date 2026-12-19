@@ -1,12 +1,12 @@
 # Week 1 reflection
 
-1. What is the difference between building a UI imperatively (plain DOM code) and declaratively (React)?
+1. The key difference between building a UI imperatively and declaratively is how the UI is updated. In the imperative approach, we explain step by step how to update the UI by manually manipulating DOM elements. Meanwhile, in the declarative approach, we describe what the UI should display based on the current data, and React manages the DOM updates automatically. For example, in my MenuItemCard.jsx, I use a ternary operator to display either "Add to cart" or "Sold out" based on item.available without having to manually change the button's text.
 
-2. Why must a component name start with a capital letter?
+2. So that React can distinguish between built-in HTML elements and custom React components. For example, <header> represents a standard HTML element, while <Header /> refers to the custom component that I created in Header.jsx . If I use a lowercase letter for to call my components, HTML will treat it as an HTML tag and my component <Header /> will not be rendered. 
 
-3. What does a fragment <>...</> do, and why not just use a <div>?
+3. A fragment <>...</> is used to group multiple JSX elements together without adding an extra HTML element, For example, I used a fragment in App.jsx to group the <Header />, <main> and <Footer /> elements together. Although is I use a <div> would also work, it would create an additional HTML element that is unnecessary and could affect the CSS layout. 
 
-4. Name one benefit of splitting the UI into small components.
+4. One of the benefits of splitting the UI into small components is that it makes the code reusable and easier to maintain. For example, I created MenuItemCard.jsx to display the information of each menu item. I can reuse the same component for different menu items without having to write the same code over and over. Besides that, if I want to make any changes to the menu item card, I only need to modify one component, which saves time and reduce duplication of the codes
 
 
 ## Week 6
@@ -80,14 +80,41 @@ QUESTION 2
 QUESTION 3
 Hiding vendor buttons in React using Header and RoleRoute is not enough because React runs on the client side, which is the user's browser. Hiding these buttons only keeps the user interface tidy and does not provide actual security. A student can open the browser's Developer Tools (F12) and use updateDoc() to directly change a menu price in Firestore without going through the React interface. What actually prevents this is the Firestore Security Rules (firestore.rules), which run on Google's servers. These rules check whether the logged-in user is an admin or whether their UID (request.auth.uid) matches the shop owner's UID. Since the student is neither an admin nor the shop owner, Firestore rejects the request with a permission-denied error, and the menu price remains unchanged.
 
+## WEEK 8
+QUESTION 1
 
-## Week 8
+1. validation.test.js (validateCheckout — 3 tests):
+- What it checks: Checks that valid checkout details return no errors, empty fields return errors for name, mahallah, and pickupTime, and pickup times outside operating hours (07:00–22:00) return an error message containing between.
+- Bug it catches: Prevents students from submitting orders with missing information or selecting pickup times outside the shop's operating hours.
 
-### 1. My tests: what each checks and what bug it catches
-I wrote four Vitest test suites (11 passing tests in total) inside `src/__tests__/`. First, `validation.test.js` tests the pure `validateCheckout` function with a complete valid order, completely empty fields, and a pickup time outside opening hours (`23:15`), which would catch broken form validation such as allowing empty Mahallah selections or invalid midnight pickup times. Second, `MenuItemCard.test.jsx` mocks `useAuth` and `useCart` to verify that a dish displays its name and two-decimal price (`RM 7.50`), calls `addToCart` with the item when clicked, and disables the **Sold out** button when `available` is `false` — catching price formatting mistakes, broken cart handlers, or letting users order sold-out items. Third, `ProtectedRoute.test.jsx` mocks `useAuth` inside a `MemoryRouter` to check that guests visiting `/orders` are redirected to `/login` while signed-in users see the Orders page, which catches broken route guards or redirect loops. Fourth, `features.test.js` tests my Digit 3 pure function `toggleFavouriteList` for adding a new item without mutating the original array, removing an existing item, and toggling the same item twice back to the original list — catching duplicate favourite IDs, broken un-favouriting, or accidental state mutation.
+2. MenuItemCard.test.jsx (MenuItemCard — 3 tests):
+- What it checks: Checks that the food name (Nasi Lemak Ayam) and price (RM 7.50) are displayed correctly, clicking the Add to cart button calls the addToCart(item) function, and unavailable food displays a disabled Sold out button.
+- Bug it catches: Detects incorrect price formatting, problems with the Add to cart button, and prevents students from ordering food that is sold out.
 
-### 2. My deployment: steps, live URL, and one problem with its fix
-To deploy CampusEats online, I verified my Firebase CLI login with `firebase login` (`muhdarfan170305@gmail.com`) and ran `firebase init hosting` against my existing `campuseats-2412833` project, choosing `dist` as the public directory, enabling the single-page app rewrite (`**` → `/index.html`), and declining GitHub auto-deploys and overwriting `dist/index.html`. Next, I added `"firestore": { "rules": "firestore.rules" }` to `firebase.json` and `"deploy": "npm run build && firebase deploy"` to `package.json`, then ran `npm run deploy` to build the lazy-split production bundle, compile and release `firestore.rules`, and publish the app to Firebase Hosting. My live URL is **https://campuseats-2412833.web.app**, and opening `https://campuseats-2412833.web.app/orders` directly in a new tab loads cleanly instead of returning a 404 because of the SPA rewrite rule in `firebase.json`. One problem I hit during deployment was `npm error Missing script: "deploy"` on my first `npm run deploy` attempt because the `"deploy"` script in `package.json` and the `"firestore"` block in `firebase.json` had not been saved yet; saving both files fixed the issue immediately and allowed the full deploy to succeed.
+3. ProtectedRoute.test.jsx (ProtectedRoute — 2 tests):
+- What it checks: Checks that users who have not logged in are redirected to the login page when trying to access the Orders page, while logged-in users can access it successfully.
+- Bug it catches: Prevents guests from accessing private pages and detects problems that might stop logged-in users from accessing their own orders.
 
-### 3. One decision from Weeks 5–8 I would make differently now
-If I were starting Weeks 5–8 again, I would plan the Firestore data structure and keep UI components more modular from the beginning instead of coupling data hooks directly inside card components. In Week 6, `FavouritesPage.jsx` broke after moving menus into Firestore subcollections (`vendors/{vendorId}/menu`) because it still assumed every vendor document had a `vendor.menu` array, so I had to rewrite it to fetch each vendor's `menu` subcollection. Later in Week 8, testing `MenuItemCard.jsx` required mocking both `useAuth` and `useCart` because the card called those hooks directly instead of receiving simple callback props like `onAdd`. I would also avoid hand-typing role values in the Firestore console — a single trailing space (`"vendor "` instead of `"vendor"`) hid my vendor dashboard until we spotted it — and rely on the admin approval flow and unit tests from earlier weeks.
+4. features.test.js (Digit 3: toggleFavouriteList — 3 tests):
+- What it checks: Checks that users can add an item to their favourites without changing the original array, remove an existing favourite item, and return to the original favourites list when toggling the same item twice.
+- Bug it catches: Detects duplicate items in the favourites list, problems with removing favourite items, and unwanted changes to the original array that could cause React to display incorrect information.
+
+
+QUESTION 2
+1. Steps you ran:
+1. Ran firebase login to check that I was logged in to my Firebase account (muhdarfan170305@gmail.com).
+2. Ran firebase init hosting and selected my existing Firebase project, campuseats-2412833. I set the public directory to dist, selected Yes for single-page app rewrites, No for GitHub automatic deployment, and No for overwriting dist/index.html.
+3. Added "firestore": { "rules": "firestore.rules" } to firebase.json and "deploy": "npm run build && firebase deploy" to package.json.
+4. Ran npm run deploy to build the application for production, publish the Firestore Security Rules, and upload the application to Firebase Hosting.
+2. Live URL:
+
+**https://campuseats-2412833.web.app**
+
+I also tested the /orders page by opening its URL directly in a new tab. The page loaded successfully without a 404 error because of the single-page app rewrite configuration.
+
+3. One problem you hit and how you fixed it:
+- When I first ran npm run deploy, I received a Missing script: "deploy" error because I had not saved the changes in package.json and firebase.json.
+- To fix this problem, I made sure both configuration files were updated and saved correctly. Then, I ran npm run deploy again, and both Firebase Hosting and Firestore Security Rules were successfully deployed without any errors.
+
+QUESTION 3 
+One decision I would make differently is to plan the Firestore data structure and React components earlier. In Week 6, when I moved from vendors.json to Firestore, the Favourites page stopped working because it was still using the old data structure. In Week 8, testing MenuItemCard was more complicated because I had to mock the useAuth() and useCart() hooks. If I could do it again, I would plan the Firestore data structure from the beginning and design components that receive data through props instead of depending heavily on hooks. This would make the application easier to update, maintain, and test while reducing unnecessary problems during development.

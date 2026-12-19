@@ -1,16 +1,65 @@
 # AI usage log
 
 ## Week 1
-- Tool(s):
+- ## Week 1
+
+- Tool(s): Claude and ChatGPT (Codex)
+
 - What I asked for:
+  I asked Claude to guide me step by step through Lab 1 Part B,
+  including setting up the Vite project, pushing my project to
+  GitHub, removing unnecessary boilerplate code and creating
+  React components such as Header, VendorCard, MenuItemCard
+  and Footer. I also asked for guidance on preparing AI_USAGE.md
+  and REFLECTION.md. During a later review, I used ChatGPT to
+  help me understand the reflection questions, draft answers
+  and improve my grammar.
+
 - What I kept, changed or rejected, and why:
+  I followed Claude's guidance for setting up the project and
+  using Git commands. However, after noticing that my lecturer
+  had already provided the code in the lab checklist, I replaced
+  several components suggested by Claude with my lecturer's
+  version to ensure that my project followed the required
+  structure and styling.
+
 - One thing the AI got wrong and how I fixed it:
+  Claude initially provided an App.jsx structure that did not
+  include the required section elements and the "Popular items"
+  section. Besides that, the Header component was missing
+  className="cart" on the Cart link. I compared the suggested
+  code with my lecturer's checklist and replaced it with the
+  correct version.
 
 ## Week 2
 - Tool(s): Claude
-- What I asked for: Step-by-step help creating data/vendors.js, passing props to MenuItemCard, MenuList and VendorCard, adding vendor selection with useState, and the Add to cart badge.
-- What I kept, changed or rejected, and why: I followed the lecturer's code for each component and used my own restaurant's data in vendors.js.
-- One thing the AI got wrong and how I fixed it: [write your own, see below]
+
+- What I asked for:
+  I asked Claude to guide me step by step through creating
+  vendors.js, passing props between components, rendering
+  lists using .map() and implementing vendor selection using
+  useState. I also asked for help implementing the Add to cart
+  functionality and updating the cart badge whenever a user
+  adds a menu item.
+
+- What I kept, changed or rejected, and why:
+  I followed the lecturer's code structure and used Claude's
+  guidance to understand how data is passed from parent
+  components to child components through props. I also kept
+  the implementation of vendors.find() to retrieve the
+  selected vendor and the spread operator (...prevCart) to
+  add new items without directly modifying the existing cart
+  array. I initially used the sample vendor data before
+  replacing it with my own restaurant's data in Week 3.
+
+- One thing the AI got wrong and how I fixed it:
+  I did not identify any specific mistakes made by Claude
+  during this week's lab. However, I encountered a Vite error
+  stating "Failed to resolve import ./data/vendors.js".
+  After checking my project files, I realised that I had
+  accidentally named the file vendor.js instead of vendors.js.
+  I corrected the filename to match the import statement,
+  which resolved the error.
 
 ## Week 3
 - Tool(s): Claude
